@@ -3,7 +3,7 @@ Contributors: Minor
 Tags: login, protect, ip, admin, secure, whitelist
 Requires at least: 4.6
 Tested up to: 6.0
-Stable tag: 2.0
+Stable tag: 2.0.1
 Requires PHP: 5.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -49,6 +49,9 @@ Save settings fail if your current IP address will not be found on new whitelist
 1. Options page - Settings page
 
 == Changelog ==
+= 2.0.1 =
+* Security: Added capability and nonce checks before saving plugin settings.
+
 = 2.0 =
 * Bugfix: More reliable.
 

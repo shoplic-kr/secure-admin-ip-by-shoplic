@@ -2,7 +2,7 @@
 /*
 * Plugin Name: Secure Admin IP
 * Description: Simply restrict access to your WordPress admin for the specific IP addresses.
-* Version: 2.0
+* Version: 2.0.1
 * Author: Michal Novák
 * Author URI: https://www.novami.cz
 * License: GPL3
@@ -304,46 +304,61 @@ class SecureAdminIP
         $ip_on_whitelist = false;
         $ip_on_external_whitelist = false;
 
+        $is_settings_submission = isset($_POST[self::SAI_LIST]) || isset($_POST[self::SAI_LIST_EXTERNAL_URL]);
+
+        if (!$is_settings_submission) {
+            return;
+        }
+
+        if (!current_user_can('manage_options')) {
+            wp_die(sprintf('<p><strong>%s:</strong> %s.</p>',
+                __('Error', 'secure-admin-ip'),
+                __('You are not allowed to modify these settings', 'secure-admin-ip')),
+                'Forbidden',
+                ['response' => 403, 'back_link' => 1]
+            );
+        }
+
+        check_admin_referer('secure_admin_ip_header_section-options');
+
         $post_whitelist = filter_input(INPUT_POST, self::SAI_LIST, FILTER_SANITIZE_SPECIAL_CHARS);
         $post_external_whitelist_url = filter_input(INPUT_POST, self::SAI_LIST_EXTERNAL_URL, FILTER_SANITIZE_SPECIAL_CHARS);
 
-        if ($post_whitelist !== null || $post_external_whitelist_url !== null) {
-            if ($post_whitelist !== false && strpos($post_whitelist, $this->user_ip) !== false) {
-                $ip_on_whitelist = true;
+        if ($post_whitelist !== null && $post_whitelist !== false && strpos($post_whitelist, $this->user_ip) !== false) {
+            $ip_on_whitelist = true;
+        }
+
+        if ($post_external_whitelist_url !== null && $post_external_whitelist_url !== false) {
+            $external_whitelist = $this->getExternalIpWhitelist($post_external_whitelist_url);
+            $is_ip_on_external_whitelist = $this->isUserIpInWhitelist($this->user_ip, $external_whitelist);
+
+            if ($is_ip_on_external_whitelist) {
+                $ip_on_external_whitelist = true;
+            }
+        }
+
+        if ($ip_on_whitelist || $ip_on_external_whitelist) {
+            echo sprintf('<div class="notice notice-success"><p><strong>%s:</strong> %s</p></div>',
+                __('Done', 'secure-admin-ip'),
+                __('Settings saved successfully!', 'secure-admin-ip')
+            );
+
+            if ($post_whitelist !== null && $post_whitelist !== false) {
+                $this->whitelist = $post_whitelist;
+                update_option(self::SAI_LIST, $post_whitelist);
             }
 
-            if ($post_external_whitelist_url !== false) {
-                $external_whitelist = $this->getExternalIpWhitelist($post_external_whitelist_url);
-                $is_ip_on_external_whitelist = $this->isUserIpInWhitelist($this->user_ip, $external_whitelist);
-
-                if ($is_ip_on_external_whitelist) {
-                    $ip_on_external_whitelist = true;
-                }
+            if ($post_external_whitelist_url !== null && $post_external_whitelist_url !== false) {
+                $this->external_whitelist_url = $post_external_whitelist_url;
+                update_option(self::SAI_LIST_EXTERNAL_URL, $post_external_whitelist_url);
             }
-
-            if ($ip_on_whitelist || $ip_on_external_whitelist) {
-                echo sprintf('<div class="notice notice-success"><p><strong>%s:</strong> %s</p></div>',
-                    __('Done', 'secure-admin-ip'),
-                    __('Settings saved successfully!', 'secure-admin-ip')
-                );
-
-                if ($post_whitelist !== false) {
-                    $this->whitelist = $post_whitelist;
-                    update_option(self::SAI_LIST, $post_whitelist);
-                }
-
-                if ($post_external_whitelist_url !== false) {
-                    $this->external_whitelist_url = $post_external_whitelist_url;
-                    update_option(self::SAI_LIST_EXTERNAL_URL, $post_external_whitelist_url);
-                }
-            } else {
-                echo sprintf('<div class="notice notice-error"><p><strong>%s:</strong> %s "%s" %s</p></div>',
-                    __('Error', 'secure-admin-ip'),
-                    __('Not saved, because your IP address', 'secure-admin-ip'),
-                    $this->user_ip,
-                    __('not found on the new whitelist!', 'secure-admin-ip')
-                );
-            }
+        } else {
+            echo sprintf('<div class="notice notice-error"><p><strong>%s:</strong> %s "%s" %s</p></div>',
+                __('Error', 'secure-admin-ip'),
+                __('Not saved, because your IP address', 'secure-admin-ip'),
+                $this->user_ip,
+                __('not found on the new whitelist!', 'secure-admin-ip')
+            );
         }
     }
 }

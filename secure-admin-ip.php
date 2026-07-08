@@ -3,7 +3,7 @@
 * Plugin Name: Secure Admin IP
 * Description: Simply restrict access to your WordPress admin for the specific IP addresses.
 * Version: 2.0.1
-* Author: Michal Novák
+* Author: Michal Novák, Shoplic Inc.
 * Author URI: https://www.novami.cz
 * License: GPL3
 * Text Domain: secure-admin-ip

@@ -1,6 +1,7 @@
 <?php
 /*
 * Plugin Name: Secure Admin IP
+* Plugin URI: https://github.com/shoplic-kr/secure-admin-ip-by-shoplic
 * Description: Simply restrict access to your WordPress admin for the specific IP addresses.
 * Version: 2.0.1
 * Author: Michal Novák, Shoplic Inc.
